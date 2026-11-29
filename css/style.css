@@ -324,6 +324,9 @@ mark { background: none; color: var(--ok); text-decoration: underline; text-unde
   cursor: pointer;
 }
 .mode-btn.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+/* Четыре сценария на узком экране iPhone — сеткой 2×2 */
+.scenario-switch { display: grid; grid-template-columns: 1fr 1fr; }
+.call-start .muted.small + .mode-switch { margin-top: 4px; }
 
 .call-past { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 

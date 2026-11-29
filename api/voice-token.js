@@ -2,7 +2,7 @@
 // Собирает инструкцию репетитору с учётом уровня и памяти и выдаёт временный ключ Google.
 // Браузер с этим ключом сам подключается к Gemini Live: Vercel не умеет держать долгое соединение.
 import { checkAuth } from './_lib/auth.js';
-import { LIVE_MODEL, buildTutorPrompt, buildSetup, createLiveToken } from './_lib/live.js';
+import { LIVE_MODEL, SCENARIOS, buildTutorPrompt, buildSetup, createLiveToken } from './_lib/live.js';
 import { loadMemory } from './_lib/memory.js';
 
 export default async function handler(req, res) {
@@ -27,6 +27,7 @@ export default async function handler(req, res) {
       words: (Array.isArray(body.words) ? body.words : []).slice(0, 40).map(String),
       memory: await loadMemory(),
       mode: body.mode === 'savage' ? 'savage' : 'normal', // «без башки» или обычный
+      scenario: Object.hasOwn(SCENARIOS, body.scenario) ? body.scenario : 'free', // о чём разговор
     });
     const setup = buildSetup({ model: LIVE_MODEL, system, handle });
     // Настройка действует, только если зашита в сам ключ. Браузер всё равно отправит её первым

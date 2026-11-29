@@ -24,11 +24,29 @@ test('частые ошибки идут по убыванию, резюме —
   assert.ok(!p.includes('talk 1') && p.includes('talk 4'));
 });
 
-test('каждую ошибку разбирает вслух по-русски, а не поправляет незаметно', () => {
+test('поправки не рвут разговор: вслух по-русски одна главная, остальные — правильной формой в ответе, повторы — всегда', () => {
   const p = buildTutorPrompt({ level: 1, maxLevel: 6, topics: [], words: [], memory: { mistakes: {}, facts: [], summaries: [] } });
-  assert.ok(p.includes('EVERY real mistake'));
+  assert.ok(p.includes('at most ONE mistake per reply'));
+  assert.ok(p.includes('fix them silently'));
+  assert.ok(p.includes('ALWAYS correct it out loud'));
   assert.ok(p.includes('Ты сказал'));
-  assert.ok(!p.includes('do NOT stop'));
+  assert.ok(p.includes('main mistakes of this call'), 'итог ошибок перед прощанием');
+});
+
+test('собеседник с характером: Кейт рассказывает о себе, не допрашивает', () => {
+  const p = buildTutorPrompt({ level: 1, maxLevel: 6, topics: [], words: [], memory: { mistakes: {}, facts: [], summaries: [] } });
+  for (const s of ['Kate', 'Biscuit', 'OPINIONS', 'Give, then ask', 'At most ONE question per reply', 'When a topic dies']) assert.ok(p.includes(s), s);
+  assert.ok(!p.includes('end EVERY reply with a question'));
+});
+
+test('сценарии: по умолчанию болтовня, собеседование и др. подставляются', () => {
+  const empty = { mistakes: {}, facts: [], summaries: [] };
+  const base = { level: 1, maxLevel: 6, topics: [], words: [], memory: empty };
+  assert.ok(buildTutorPrompt(base).includes('free talk'));
+  assert.ok(buildTutorPrompt({ ...base, scenario: 'interview' }).includes('job interview'));
+  assert.ok(buildTutorPrompt({ ...base, scenario: 'standup' }).includes('stand-up'));
+  assert.ok(buildTutorPrompt({ ...base, scenario: 'coworker' }).includes('coworker'));
+  assert.ok(buildTutorPrompt({ ...base, scenario: 'хак' }).includes('free talk'));
 });
 
 test('строгий репетитор: предлоги, a/the, обрывки фраз — без «только если уверен на 100%»', () => {
@@ -51,6 +69,7 @@ test('режим «без башки»: хамит и матерится, но �
   for (const s of ['хуй ночевал', 'хуй проссышь', 'понеслась пизда по кочкам', 'хуенитив', 'smixs/pohuy']) assert.ok(savage.includes(s), s);
   // Обзывательства из народного словаря (nickname76/russian-swears) и правило плотности мата
   for (const s of ['хуем подавился', 'хуйню спорол', 'тупиздень', 'хуй тебе, а не Америка', 'at least ONE insulting name', 'nickname76/russian-swears']) assert.ok(savage.includes(s), s);
+  assert.ok(savage.includes('CONCRETE mistake'), 'стёб по конкретной ошибке, а не куча мата');
   assert.ok(!normal.includes('SAVAGE MODE'));
 });
 
@@ -73,7 +92,7 @@ test('по-русски только поправка, разговор и во�
   for (const mode of ['normal', 'savage']) {
     const p = buildTutorPrompt({ level: 1, maxLevel: 6, topics: [], words: [], memory: { mistakes: {}, facts: [], summaries: [] }, mode });
     assert.ok(p.includes('Russian is ONLY for'), mode);
-    assert.ok(p.includes('end EVERY reply with a question in English'), mode);
+    assert.ok(p.includes('The conversation itself is an English dialogue'), mode);
   }
 });
 

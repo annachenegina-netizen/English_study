@@ -236,6 +236,14 @@ export function setCallMode(mode) {
   save();
 }
 
+// О чём звонок: free — свободный разговор, interview — собеседование,
+// coworker — болтовня с коллегой, standup — планёрка
+const CALL_SCENARIOS = ['free', 'interview', 'coworker', 'standup'];
+export function setCallScenario(scenario) {
+  state.progress.callScenario = CALL_SCENARIOS.includes(scenario) ? scenario : 'free';
+  save();
+}
+
 // Дополняет сохранённый звонок (at — его время начала), например итогами разбора
 export function updateCall(at, patch) {
   state.progress.calls = (state.progress.calls || []).map((call) => (call.at === at ? { ...call, ...patch } : call));

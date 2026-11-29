@@ -5,13 +5,20 @@ import assert from 'node:assert/strict';
 // Прогресс пытается отправиться на сервер — отвечаем «ок», чтобы не шуметь
 globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({}) });
 
-const { state, addCall, updateCall, setCallMode } = await import('../js/store.js');
+const { state, addCall, updateCall, setCallMode, setCallScenario } = await import('../js/store.js');
 
 test('характер репетитора запоминается в прогрессе', () => {
   setCallMode('savage');
   assert.equal(state.progress.callMode, 'savage');
   setCallMode('normal');
   assert.equal(state.progress.callMode, 'normal');
+});
+
+test('сценарий звонка запоминается, незнакомый — болтовня', () => {
+  setCallScenario('interview');
+  assert.equal(state.progress.callScenario, 'interview');
+  setCallScenario('что-то');
+  assert.equal(state.progress.callScenario, 'free');
 });
 
 test('звонок сохраняется сразу после окончания, ещё до разбора', () => {

@@ -2,7 +2,7 @@
 // Экраны: «Готов» → «Идёт звонок» → «Разбираю ошибки» → «Итоги».
 import { h, fixDetails } from '../dom.js';
 import { api } from '../api.js';
-import { state, knowledge, addCall, updateCall, setCallMode } from '../store.js';
+import { state, knowledge, addCall, updateCall, setCallMode, setCallScenario } from '../store.js';
 import { startMic, createPlayer } from '../call/audio.js';
 import { LiveCall } from '../call/live.js';
 import { addPiece, closeTurns, plainTurns } from '../call/transcript.js';
@@ -38,6 +38,9 @@ function showReady(root, error) {
       h('p', null, 'Разговор голосом на английском. Положи телефон рядом и занимайся своими делами — экран не блокируй.'),
       h('p', { class: 'muted small' }, 'Чтобы закончить, скажи «bye» или нажми «Завершить».'),
       error ? h('p', { class: 'error' }, error) : null,
+      h('p', { class: 'muted small' }, 'О чём говорим:'),
+      scenarioSwitch(root, error),
+      h('p', { class: 'muted small' }, 'Характер:'),
       modeSwitch(root, error),
       h('button', { class: 'btn call-btn', type: 'button', onclick: () => startCall(root) }, '📞 Начать'),
     ),
@@ -59,6 +62,28 @@ function modeSwitch(root, error) {
     onclick: () => { setCallMode(mode); showReady(root, error); },
   }, label);
   return h('div', { class: 'mode-switch' }, option('normal', '😇 Вежливый'), option('savage', '😈 Без башки'));
+}
+
+// Сценарий звонка: с темой разговор не выдыхается. Выбор запоминается.
+const SCENARIO_LABELS = {
+  free: '💬 Болтовня',
+  interview: '💼 Собеседование',
+  coworker: '☕ Коллега',
+  standup: '📋 Планёрка',
+};
+
+function currentScenario() {
+  return SCENARIO_LABELS[state.progress.callScenario] ? state.progress.callScenario : 'free';
+}
+
+function scenarioSwitch(root, error) {
+  const current = currentScenario();
+  return h('div', { class: 'mode-switch scenario-switch' },
+    ...Object.entries(SCENARIO_LABELS).map(([scenario, label]) => h('button', {
+      class: `mode-btn${current === scenario ? ' active' : ''}`,
+      type: 'button',
+      onclick: () => { setCallScenario(scenario); showReady(root, error); },
+    }, label)));
 }
 
 // ---------- Сам звонок ----------
@@ -113,11 +138,15 @@ async function startCall(root) {
   };
 
   const live = new LiveCall({
-    knowledge: { ...knowledge(), mode: state.progress.callMode === 'savage' ? 'savage' : 'normal' },
+    knowledge: {
+      ...knowledge(),
+      mode: state.progress.callMode === 'savage' ? 'savage' : 'normal',
+      scenario: currentScenario(),
+    },
     onEvent(event) {
       if (event.type === 'ready' && !greeted) {
         greeted = true;
-        live.sendText('(The learner has joined the call. Greet him and ask your first simple question about his life.)'); // ИИ здоровается первым
+        live.sendText('(The learner has joined the call. Greet him in character and open the scenario.)'); // ИИ здоровается первым
       } else if (event.type === 'ready' && !event.resumed) {
         // Связь восстановилась, но без продолжения — ИИ не помнит разговор. Даём ему конец разговора, чтобы не молчал.
         const recent = plainTurns(turns).slice(-4).map((turn) => `${turn.role === 'ai' ? 'Tutor' : 'Learner'}: ${turn.text}`).join(' / ');
