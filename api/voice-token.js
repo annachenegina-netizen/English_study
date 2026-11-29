@@ -3,7 +3,7 @@
 // Браузер с этим ключом сам подключается к Gemini Live: Vercel не умеет держать долгое соединение.
 import { checkAuth } from './_lib/auth.js';
 import { LIVE_MODEL, SCENARIOS, buildTutorPrompt, buildSetup, createLiveToken } from './_lib/live.js';
-import { loadMemory } from './_lib/memory.js';
+import { loadMemory, emptyMemory } from './_lib/memory.js';
 
 export default async function handler(req, res) {
   if (!checkAuth(req, res)) return;
@@ -19,13 +19,17 @@ export default async function handler(req, res) {
   // handle — ключ продолжения разговора после переподключения
   const handle = typeof body.handle === 'string' ? body.handle.slice(0, 2000) : '';
 
+  // Гость — звонит не Влад: без памяти Влада и без его уровня
+  const guest = body.guest === true;
+
   try {
     const system = buildTutorPrompt({
       level: Number(body.level) || 1,
       maxLevel: Number(body.maxLevel) || 6,
       topics: (Array.isArray(body.topics) ? body.topics : []).slice(0, 20).map(String),
       words: (Array.isArray(body.words) ? body.words : []).slice(0, 40).map(String),
-      memory: await loadMemory(),
+      memory: guest ? emptyMemory() : await loadMemory(),
+      guest,
       mode: body.mode === 'savage' ? 'savage' : 'normal', // «без башки» или обычный
       scenario: Object.hasOwn(SCENARIOS, body.scenario) ? body.scenario : 'free', // о чём разговор
     });

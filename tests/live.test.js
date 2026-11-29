@@ -96,6 +96,21 @@ test('по-русски только поправка, разговор и во�
   }
 });
 
+test('гость: без имени Влада, его памяти и цели про США; стёб про США только для Влада', () => {
+  const base = { level: 1, maxLevel: 6, topics: [], words: [], memory };
+  const guest = buildTutorPrompt({ ...base, guest: true, mode: 'savage' });
+  const vlad = buildTutorPrompt({ ...base, mode: 'savage' });
+  assert.ok(guest.includes('GUEST'));
+  for (const s of ['(Vlad)', 'Works as a CRM marketer', 'job in the USA', 'His dream is a job in the USA']) assert.ok(!guest.includes(s), s);
+  assert.ok(vlad.includes('His dream is a job in the USA'));
+  assert.ok(vlad.includes('Works as a CRM marketer'));
+});
+
+test('ученик ведёт: верит ему, а не памяти; непонятное распознавание — переспросить, а не стебать', () => {
+  const p = buildTutorPrompt({ level: 1, maxLevel: 6, topics: [], words: [], memory, mode: 'savage' });
+  for (const s of ['believe them', 'NEVER argue about facts', 'NOT the learner\'s mistake', "didn't catch that", 'как сказать']) assert.ok(p.includes(s), s);
+});
+
 test('пустая память не ломает инструкцию', () => {
   const p = buildTutorPrompt({ level: 1, maxLevel: 6, topics: [], words: [], memory: { mistakes: {}, facts: [], summaries: [] } });
   assert.ok(p.length > 200);

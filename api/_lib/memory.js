@@ -50,6 +50,17 @@ export function mergeMemory(memory, review, now) {
   return result;
 }
 
+// Убирает из памяти лишнее (например, то, что рассказал гость). Исходный объект не меняет.
+// fact — текст факта, summaryAt — время резюме разговора
+export function forgetInMemory(memory, { fact, summaryAt }) {
+  return {
+    ...emptyMemory(),
+    ...memory,
+    facts: (memory?.facts || []).filter((known) => !(typeof fact === 'string' && sameFact(known, fact))),
+    summaries: (memory?.summaries || []).filter((item) => item.at !== summaryAt),
+  };
+}
+
 // Читает память из базы. Нет базы или она сломалась — звонок идёт без памяти.
 export async function loadMemory() {
   if (!hasStore) return emptyMemory();

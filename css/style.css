@@ -328,6 +328,13 @@ mark { background: none; color: var(--ok); text-decoration: underline; text-unde
 .scenario-switch { display: grid; grid-template-columns: 1fr 1fr; }
 .call-start .muted.small + .mode-switch { margin-top: 4px; }
 
+/* Что репетитор помнит: строки с кнопкой «забыть» */
+.call-memory summary { cursor: pointer; font-weight: 600; }
+.call-memory b { display: block; margin-top: 12px; }
+.memory-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.memory-row span { flex: 1; }
+.memory-forget { border: none; background: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 0 4px; }
+
 .call-past { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 
 .call-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }

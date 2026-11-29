@@ -1,9 +1,25 @@
 // Тесты памяти репетитора: слияние итогов звонка с тем, что уже запомнено
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyMemory, mergeMemory } from '../api/_lib/memory.js';
+import { emptyMemory, mergeMemory, forgetInMemory } from '../api/_lib/memory.js';
 
 const review = (extra) => ({ fixes: [], facts: [], summary: '', ...extra });
+
+test('забыть факт (без учёта регистра) и резюме разговора, остальное не трогать', () => {
+  const m = {
+    mistakes: { ps: { count: 2, example: 'x', last: 1 } },
+    facts: ['Has two jobs', 'Has a cat Murka'],
+    summaries: [{ at: 1, text: 'a' }, { at: 2, text: 'b' }],
+  };
+  const a = forgetInMemory(m, { fact: ' has two JOBS ' });
+  assert.deepEqual(a.facts, ['Has a cat Murka']);
+  assert.equal(a.summaries.length, 2);
+  const b = forgetInMemory(m, { summaryAt: 2 });
+  assert.deepEqual(b.summaries, [{ at: 1, text: 'a' }]);
+  assert.equal(b.facts.length, 2);
+  assert.deepEqual(b.mistakes, m.mistakes);
+  assert.equal(m.facts.length, 2, 'исходная память не изменилась');
+});
 
 test('ошибки копятся по темам', () => {
   let m = emptyMemory();

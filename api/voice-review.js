@@ -26,6 +26,9 @@ export default async function handler(req, res) {
     return res.status(error.status || 500).json({ error: error.message });
   }
 
+  // Звонил гость — ошибки разбираем, но в память Влада ничего не пишем
+  if (req.body?.guest === true) return res.status(200).json({ fixes: review.fixes, summary: review.summary });
+
   // Память — не главное: если база не ответила, разбор всё равно отдаём
   try {
     await saveMemory(mergeMemory(await loadMemory(), review, Date.now()));

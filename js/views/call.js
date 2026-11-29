@@ -38,15 +38,18 @@ function showReady(root, error) {
       h('p', null, 'Разговор голосом на английском. Положи телефон рядом и занимайся своими делами — экран не блокируй.'),
       h('p', { class: 'muted small' }, 'Чтобы закончить, скажи «bye» или нажми «Завершить».'),
       error ? h('p', { class: 'error' }, error) : null,
+      h('p', { class: 'muted small' }, 'Кто звонит:'),
+      whoSwitch(root, error),
       h('p', { class: 'muted small' }, 'О чём говорим:'),
       scenarioSwitch(root, error),
       h('p', { class: 'muted small' }, 'Характер:'),
       modeSwitch(root, error),
       h('button', { class: 'btn call-btn', type: 'button', onclick: () => startCall(root) }, '📞 Начать'),
     ),
+    memoryPanel(),
     calls.length ? h('h2', null, 'Прошлые звонки') : null,
     ...calls.map((call) => h('button', { class: 'card call-past', type: 'button', onclick: () => showResult(root, call) },
-      h('div', { class: 'muted small' }, formatDate(call.at), ' · ',
+      h('div', { class: 'muted small' }, formatDate(call.at), call.guest ? ' · гость' : '', ' · ',
         call.reviewed === false ? 'не разобран' : `ошибок: ${call.fixes?.length || 0}`),
       h('div', null, call.summary || 'Без резюме'),
     )),
@@ -62,6 +65,66 @@ function modeSwitch(root, error) {
     onclick: () => { setCallMode(mode); showReady(root, error); },
   }, label);
   return h('div', { class: 'mode-switch' }, option('normal', '😇 Вежливый'), option('savage', '😈 Без башки'));
+}
+
+// Звонит Влад или гость (друг попробовать). Гостю — ни памяти Влада, ни записи в неё.
+// Не запоминается: после гостя следующий звонок снова «я».
+let guestCall = false;
+
+function whoSwitch(root, error) {
+  const option = (guest, label) => h('button', {
+    class: `mode-btn${guestCall === guest ? ' active' : ''}`,
+    type: 'button',
+    onclick: () => { guestCall = guest; showReady(root, error); },
+  }, label);
+  return h('div', { class: 'mode-switch' }, option(false, '🙋 Я'), option(true, '👋 Гость'));
+}
+
+// Что репетитор помнит о Владе: факты и прошлые разговоры. Лишнее (например, со звонка гостя) можно удалить.
+function memoryPanel() {
+  const body = h('div', null, h('p', { class: 'muted small' }, 'Загружаю…'));
+  const panel = h('details', { class: 'card call-memory' }, h('summary', null, 'Что Кейт помнит обо мне'), body);
+  let loaded = false;
+  panel.addEventListener('toggle', () => {
+    if (!panel.open || loaded) return;
+    loaded = true;
+    api('/api/voice-memory')
+      .then((data) => drawMemory(body, data.memory))
+      .catch((error) => {
+        loaded = false;
+        body.replaceChildren(h('p', { class: 'error' }, error.message));
+      });
+  });
+  return panel;
+}
+
+function drawMemory(body, memory) {
+  const forget = async (button, what) => {
+    button.disabled = true;
+    try {
+      const data = await api('/api/voice-memory', { method: 'POST', body: what });
+      drawMemory(body, data.memory);
+    } catch (error) {
+      button.disabled = false;
+      console.log('[call] Не получилось удалить из памяти:', error.message);
+    }
+  };
+  const row = (text, what) => {
+    const button = h('button', { class: 'memory-forget', type: 'button', title: 'Забыть' }, '✕');
+    button.onclick = () => forget(button, what);
+    return h('div', { class: 'memory-row' }, h('span', null, text), button);
+  };
+  const facts = memory.facts || [];
+  const summaries = [...(memory.summaries || [])].sort((a, b) => b.at - a.at);
+  body.replaceChildren(
+    h('p', { class: 'muted small' }, 'Если что-то не про тебя (например, рассказал гость) — нажми ✕.'),
+    h('b', null, 'Факты'),
+    ...(facts.length ? facts.map((fact) => row(fact, { fact })) : [h('p', { class: 'muted small' }, 'Пока ничего')]),
+    h('b', null, 'Прошлые разговоры'),
+    ...(summaries.length
+      ? summaries.map((item) => row(`${formatDate(item.at)}: ${item.text}`, { summaryAt: item.at }))
+      : [h('p', { class: 'muted small' }, 'Пока ничего')]),
+  );
 }
 
 // Сценарий звонка: с темой разговор не выдыхается. Выбор запоминается.
@@ -99,6 +162,9 @@ async function startCall(root) {
   let wakeLock = null;
   let mic = null;
   const startedAt = Date.now();
+  // Гость — только на этот звонок
+  const guest = guestCall;
+  guestCall = false;
 
   const status = h('div', { class: 'call-status' }, 'Подключаюсь…');
   const timer = h('span', { class: 'call-timer' }, '00:00');
@@ -142,6 +208,7 @@ async function startCall(root) {
       ...knowledge(),
       mode: state.progress.callMode === 'savage' ? 'savage' : 'normal',
       scenario: currentScenario(),
+      guest,
     },
     onEvent(event) {
       if (event.type === 'ready' && !greeted) {
@@ -255,7 +322,7 @@ async function startCall(root) {
     const said = plainTurns(turns);
     if (!said.some((turn) => turn.role === 'user')) return showReady(root, error);
     // Сохраняем разговор сразу: если разбор не удастся, его можно будет разобрать позже
-    const call = { at: startedAt, turns: said, fixes: [], summary: '', reviewed: false };
+    const call = { at: startedAt, turns: said, fixes: [], summary: '', reviewed: false, guest };
     addCall(call);
     review(root, call, error);
   }
@@ -302,7 +369,7 @@ async function review(root, call, callError) {
     h('p', { class: 'muted' }, 'Разбираю ошибки…'),
   );
   try {
-    const data = await api('/api/voice-review', { method: 'POST', body: { turns: call.turns } });
+    const data = await api('/api/voice-review', { method: 'POST', body: { turns: call.turns, guest: call.guest === true } });
     const result = { summary: data.summary || '', fixes: data.fixes || [], reviewed: true };
     updateCall(call.at, result);
     showResult(root, { ...call, ...result }, callError);
