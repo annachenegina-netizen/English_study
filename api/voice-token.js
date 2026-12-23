@@ -3,6 +3,7 @@
 // Браузер с этим ключом сам подключается к Gemini Live: Vercel не умеет держать долгое соединение.
 import { checkAuth } from './_lib/auth.js';
 import { LIVE_MODEL, SCENARIOS, buildTutorPrompt, buildSetup, createLiveToken } from './_lib/live.js';
+import { TOPICS, TOPIC_NAMES_EN } from '../js/data/grammar.js';
 import { loadMemory, emptyMemory } from './_lib/memory.js';
 
 export default async function handler(req, res) {
@@ -22,6 +23,13 @@ export default async function handler(req, res) {
   // Гость — звонит не Влад: без памяти Влада и без его уровня
   const guest = body.guest === true;
 
+  // Тема урока для сценария «🎯 Тема урока»: берём правило из самого урока, без HTML-разметки
+  const lessonTopic = TOPICS.find((topic) => topic.id === body.grammarTopic);
+  const grammarTopic = lessonTopic ? {
+    en: TOPIC_NAMES_EN[lessonTopic.id],
+    rule: lessonTopic.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 2000),
+  } : null;
+
   try {
     const system = buildTutorPrompt({
       level: Number(body.level) || 1,
@@ -32,6 +40,7 @@ export default async function handler(req, res) {
       guest,
       mode: body.mode === 'savage' ? 'savage' : 'normal', // «без башки» или обычный
       scenario: Object.hasOwn(SCENARIOS, body.scenario) ? body.scenario : 'free', // о чём разговор
+      grammarTopic: guest ? null : grammarTopic,
     });
     const setup = buildSetup({ model: LIVE_MODEL, system, handle });
     // Настройка действует, только если зашита в сам ключ. Браузер всё равно отправит её первым

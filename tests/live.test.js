@@ -47,6 +47,15 @@ test('сценарии: по умолчанию болтовня, собесед
   assert.ok(buildTutorPrompt({ ...base, scenario: 'standup' }).includes('stand-up'));
   assert.ok(buildTutorPrompt({ ...base, scenario: 'coworker' }).includes('coworker'));
   assert.ok(buildTutorPrompt({ ...base, scenario: 'хак' }).includes('free talk'));
+  // Тема урока: сцена собирается под тему, тема добавляется в разрешённую грамматику
+  const lesson = { en: 'Past Continuous: was / were + -ing', rule: 'Когда действие шло в прошлом — was / were + -ing.' };
+  const withLesson = buildTutorPrompt({ ...base, scenario: 'grammar', grammarTopic: lesson });
+  assert.ok(withLesson.includes("Today's lesson: Past Continuous"));
+  assert.ok(withLesson.includes('Скажи по-английски'));
+  assert.ok(withLesson.includes('was / were + -ing.'));
+  assert.ok(withLesson.includes('Grammar the learner already knows: Past Continuous'));
+  // Без темы — запасной текст, не падаем
+  assert.ok(buildTutorPrompt({ ...base, scenario: 'grammar' }).includes('grammar practice'));
 });
 
 test('строгий репетитор: предлоги, a/the, обрывки фраз — без «только если уверен на 100%»', () => {

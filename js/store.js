@@ -237,10 +237,18 @@ export function setCallMode(mode) {
 }
 
 // О чём звонок: free — свободный разговор, interview — собеседование,
-// coworker — болтовня с коллегой, standup — планёрка
-const CALL_SCENARIOS = ['free', 'interview', 'coworker', 'standup'];
+// coworker — болтовня с коллегой, standup — планёрка, grammar — практика темы урока
+const CALL_SCENARIOS = ['free', 'interview', 'coworker', 'standup', 'grammar'];
 export function setCallScenario(scenario) {
   state.progress.callScenario = CALL_SCENARIOS.includes(scenario) ? scenario : 'free';
+  save();
+}
+
+// Тема грамматики для звонка «🎯 Тема урока»: выбирается кнопкой на странице темы
+export function setCallTopic(id) {
+  if (!TOPICS.some((topic) => topic.id === id)) return;
+  state.progress.callTopic = id;
+  state.progress.callScenario = 'grammar';
   save();
 }
 

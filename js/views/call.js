@@ -3,6 +3,7 @@
 import { h, fixDetails } from '../dom.js';
 import { api } from '../api.js';
 import { state, knowledge, addCall, updateCall, setCallMode, setCallScenario } from '../store.js';
+import { TOPICS } from '../data/grammar.js';
 import { startMic, createPlayer } from '../call/audio.js';
 import { LiveCall } from '../call/live.js';
 import { addPiece, closeTurns, plainTurns } from '../call/transcript.js';
@@ -135,14 +136,25 @@ const SCENARIO_LABELS = {
   standup: '📋 Планёрка',
 };
 
+// Тема урока для сценария «🎯»: выбирается кнопкой «Потренировать в звонке» на странице темы
+function lessonTopic() {
+  return TOPICS.find((topic) => topic.id === state.progress.callTopic) || null;
+}
+
+// Кнопки сценариев. «🎯 Тема урока» появляется, когда тема выбрана.
+function scenarioLabels() {
+  const topic = lessonTopic();
+  return topic ? { ...SCENARIO_LABELS, grammar: `🎯 ${topic.title}` } : SCENARIO_LABELS;
+}
+
 function currentScenario() {
-  return SCENARIO_LABELS[state.progress.callScenario] ? state.progress.callScenario : 'free';
+  return scenarioLabels()[state.progress.callScenario] ? state.progress.callScenario : 'free';
 }
 
 function scenarioSwitch(root, error) {
   const current = currentScenario();
   return h('div', { class: 'mode-switch scenario-switch' },
-    ...Object.entries(SCENARIO_LABELS).map(([scenario, label]) => h('button', {
+    ...Object.entries(scenarioLabels()).map(([scenario, label]) => h('button', {
       class: `mode-btn${current === scenario ? ' active' : ''}`,
       type: 'button',
       onclick: () => { setCallScenario(scenario); showReady(root, error); },
@@ -208,6 +220,7 @@ async function startCall(root) {
       ...knowledge(),
       mode: state.progress.callMode === 'savage' ? 'savage' : 'normal',
       scenario: currentScenario(),
+      grammarTopic: currentScenario() === 'grammar' ? lessonTopic()?.id : undefined,
       guest,
     },
     onEvent(event) {

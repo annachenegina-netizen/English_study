@@ -1,31 +1,45 @@
-// Раздел «Грамматика»: список тем и сам урок (объяснение → сборка предложений → перевод).
+// Раздел «Грамматика»: список тем и сам урок (объяснение → сборка предложений → перевод → ещё задания от ИИ).
 import { h, speakButton, resultBox } from '../dom.js';
 import { api } from '../api.js';
 import { TOPICS } from '../data/grammar.js';
-import { state, currentLevel, completeTopic, MAX_LEVEL } from '../store.js';
+import { state, currentLevel, completeTopic, setCallTopic } from '../store.js';
 
 // ---------- Список тем ----------
 
+// Подписи уровней 7-9: эти темы добавлены для интенсива (23.12.2026), в словаре таких уровней нет
+const LEVEL_NOTES = { 7: 'закрываем A2', 8: 'A2 → B1', 9: 'B1' };
+
 export function renderGrammarList(root) {
   const level = currentLevel();
+  const maxTopicLevel = Math.max(...TOPICS.map((topic) => topic.level));
 
-  for (let l = 1; l <= MAX_LEVEL; l++) {
-    const locked = l > level;
+  // Замков нет (Влад, 23.12.2026: интенсив — любую тему можно открыть сразу). Порядок — рекомендация.
+  root.append(h('p', { class: 'muted small' }, 'Темы лучше проходить по порядку, но открыть можно любую.'));
+
+  for (let l = 1; l <= maxTopicLevel; l++) {
     const items = TOPICS.filter((topic) => topic.level === l).map((topic) => {
       const done = state.progress.grammar[topic.id]?.done;
-      if (locked) {
-        return h('div', { class: 'topic locked' }, h('span', null, topic.title), h('span', null, '🔒'));
-      }
       return h('a', { class: `topic ${done ? 'done' : ''}`, href: `#/grammar/${topic.id}` },
         h('span', null, topic.title),
         h('span', null, done ? '✓' : '→'),
       );
     });
+    const note = LEVEL_NOTES[l] ? ` · ${LEVEL_NOTES[l]}` : '';
+    const here = l === level ? ' · ты здесь' : '';
     root.append(h('section', { class: 'card' },
-      h('div', { class: 'tag' }, `Уровень ${l}`),
+      h('div', { class: 'tag' }, `Уровень ${l}${note}${here}`),
       ...items,
     ));
   }
+}
+
+// Кнопка «потренировать тему голосом»: выбирает тему для звонка и открывает раздел «Звонок»
+function callButton(topic, ghost = true) {
+  return h('button', {
+    class: `btn${ghost ? ' ghost' : ''}`,
+    type: 'button',
+    onclick: () => { setCallTopic(topic.id); location.hash = '#/call'; },
+  }, '🎙 Потренировать в звонке');
 }
 
 // ---------- Урок ----------
@@ -41,7 +55,7 @@ function shuffle(list) {
 
 export function renderTopic(root, id) {
   const topic = TOPICS.find((item) => item.id === id);
-  if (!topic || topic.level > currentLevel()) {
+  if (!topic) {
     location.hash = '#/grammar';
     return;
   }
@@ -51,7 +65,8 @@ export function renderTopic(root, id) {
     ...topic.order.map((task) => ({ type: 'order', ...task })),
     ...topic.translate.map((ru) => ({ type: 'translate', ru })),
   ];
-  const total = queue.length;
+  let total = queue.length;
+  const extra = []; // предложения, которые уже придумал ИИ, — чтобы не повторялись
   const area = h('div');
 
   root.append(
@@ -59,9 +74,32 @@ export function renderTopic(root, id) {
     h('section', { class: 'card' },
       h('h2', null, topic.title),
       h('div', { class: 'rule', html: topic.html }),
+      callButton(topic),
     ),
     area,
   );
+
+  // «Ещё 5 предложений»: новые задания на перевод от ИИ — практика без конца
+  async function morePractice(button) {
+    button.disabled = true;
+    button.textContent = 'Придумываю задания…';
+    try {
+      const { sentences } = await api('/api/practice', { method: 'POST', body: { topic: topic.id, seen: extra } });
+      extra.push(...sentences);
+      queue.push(...sentences.map((ru) => ({ type: 'translate', ru })));
+      total = queue.length;
+      showNext();
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = '➕ Ещё 5 предложений';
+      button.after(h('div', { class: 'error' }, error.message));
+    }
+  }
+
+  function moreButton() {
+    const button = h('button', { class: 'btn', type: 'button', onclick: () => morePractice(button) }, '➕ Ещё 5 предложений');
+    return button;
+  }
 
   function showNext() {
     area.replaceChildren();
@@ -69,9 +107,10 @@ export function renderTopic(root, id) {
       completeTopic(topic.id);
       area.append(h('section', { class: 'card center' },
         h('h2', null, 'Тема пройдена'),
-        h('p', { class: 'muted' }, 'Теперь эта грамматика будет встречаться в чате.'),
-        h('a', { class: 'btn', href: '#/grammar' }, 'К списку тем'),
-        h('a', { class: 'btn ghost', href: '#/chat' }, 'Попробовать в чате'),
+        h('p', { class: 'muted' }, 'Закрепи: ещё задания на перевод или разговор голосом на эту тему.'),
+        moreButton(),
+        callButton(topic),
+        h('a', { class: 'btn ghost', href: '#/grammar' }, 'К списку тем'),
       ));
       return;
     }

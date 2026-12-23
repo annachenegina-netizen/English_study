@@ -188,7 +188,26 @@ Keep it casual, the way Americans really chat at work.`,
   standup: `Scenario — daily stand-up meeting. You are his team lead at an American company, a short morning call.
 Ask the stand-up questions: what did you do yesterday, what will you do today, any problems.
 Then chat a bit about the work and the team. This trains past and future — be careful with his verb forms.`,
+  // Запасной текст: тема урока не передана. Обычно сцена собирается в grammarScene() под конкретную тему.
+  grammar: `Scenario — grammar practice. Ask him which grammar topic he studied today and practise it.`,
 };
+
+// Сцена «🎯 Тема урока» (23.12.2026, интенсив Влада): разговор строится вокруг одной темы грамматики,
+// чтобы он произнёс её вслух много раз. topic — { en: название для ИИ, rule: правило по-русски из урока }.
+export function grammarScene(topic) {
+  return `Scenario — grammar practice. Today's lesson: ${topic.en}.
+He has just studied this rule in the app (in Russian):
+"""${topic.rule}"""
+The goal of this call: he must USE this grammar out loud many times.
+- Steer the talk so that almost every answer of his needs this grammar. Ask questions that require it
+  (for example, for the past: "What did you do yesterday?"; for comparisons: "Which is better, A or B?").
+- Use this grammar yourself in your replies, so he hears it often.
+- Every 3-4 replies give him a quick drill: in Russian say "Скажи по-английски: «...»" with one short sentence
+  that needs this grammar (about work, his day, his life), wait for his answer and check it.
+- Mistakes in THIS grammar: always correct them out loud in Russian and remind the rule in one short sentence,
+  even if there is another mistake in the same sentence. Other mistakes — as usual.
+- Keep it a real conversation: still share your own small stories and opinions.`;
+}
 
 // Инструкция репетитору на весь звонок
 // Гость — звонит не Влад (29.11.2026 Влад дал попробовать товарищу: ИИ спорил с ним фактами из памяти Влада
@@ -199,8 +218,11 @@ no name, no job, no goals, no level. Ask their name first, then find out what th
 Start with very simple English and adjust to how well they speak.
 `.trim();
 
-export function buildTutorPrompt({ level, maxLevel, topics, words, memory, mode, scenario, guest }) {
-  const scene = SCENARIOS[scenario] || SCENARIOS.free;
+export function buildTutorPrompt({ level, maxLevel, topics, words, memory, mode, scenario, guest, grammarTopic }) {
+  const lesson = scenario === 'grammar' && grammarTopic ? grammarTopic : null;
+  const scene = lesson ? grammarScene(lesson) : (SCENARIOS[scenario] || SCENARIOS.free);
+  // Тема урока разрешена в звонке, даже если в приложении она ещё не отмечена пройденной
+  if (lesson && !topics.includes(lesson.en)) topics = [...topics, lesson.en];
   const about = guest ? GUEST_BLOCK : `
 His final goal: get a job in the USA, at an American company. You know it, and now and then you connect the talk to it.
 

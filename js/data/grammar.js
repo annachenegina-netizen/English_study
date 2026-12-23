@@ -89,6 +89,12 @@ export const TOPIC_NAMES_EN = {
   adv: 'always / usually / often / sometimes / never; place before time',
   past: 'Past Simple: -ed, common irregular verbs, was / were, did',
   fut: 'future with will and be going to',
+  comp: 'comparatives and superlatives: bigger than, more interesting, the best, better / worse',
+  pcont: 'Past Continuous: was / were + -ing (I was working when you called)',
+  pp: 'Present Perfect: have / has + past participle; already, yet, ever, never',
+  since: 'Present Perfect with since / for (I have lived here since 2020, for three years)',
+  cond1: 'First Conditional: if + present, will + verb; when + present about the future',
+  passive: 'Passive voice: is / was + past participle; must / can / will be done',
 };
 
 export const TOPICS = [
@@ -356,5 +362,132 @@ export const TOPICS = [
       { ru: 'Ты мне поможешь?', en: 'Will you help me' },
     ],
     translate: ['Я помогу тебе.', 'Мы собираемся купить дом.', 'Он не придёт завтра.', 'Ты будешь дома вечером?'],
+  },
+  // ---------- Интенсив (23.12.2026): закрываем A2 и идём в B1 ----------
+  // Уровни 7-9 есть только в грамматике: словарь и подсчёт уровня их не учитывают.
+  {
+    id: 'comp',
+    level: 7,
+    title: 'Сравнение: bigger, more interesting, the best',
+    html: `
+      <p>Чтобы сказать «больше», «быстрее», «дешевле», к короткому слову добавляем <b>-er</b>. «Чем» — это <b>than</b>.</p>
+      <p class="formula">big → bigger than · cheap → cheaper than</p>
+      <p>Перед длинными словами ставим <b>more</b>, а само слово не меняется: more expensive, more interesting, more important.</p>
+      <p>«Самый» — <b>the</b> + слово с <b>-est</b> или <b>the most</b> + длинное слово: the cheapest, the most expensive.</p>
+      <p>Особые: good → <b>better</b> → the best, bad → <b>worse</b> → the worst.</p>
+      <p class="trap">Ловушка: «more heavy», «more good» — ошибка. Слово уже изменилось (heavier, better), more не нужно. На конце -y меняется на -i: heavy → heavier, easy → easier.</p>`,
+    order: [
+      { ru: 'Этот ноутбук дешевле.', en: 'This laptop is cheaper' },
+      { ru: 'Моя работа интереснее твоей.', en: 'My job is more interesting than yours' },
+      { ru: 'Это лучший день.', en: 'This is the best day' },
+      { ru: 'Сегодня теплее, чем вчера.', en: 'Today is warmer than yesterday' },
+    ],
+    translate: ['Моя собака больше твоей.', 'Этот план лучше.', 'Английский легче, чем немецкий.', 'Это самая важная задача.'],
+  },
+  {
+    id: 'pcont',
+    level: 7,
+    title: 'Прошлое в процессе: I was working',
+    html: `
+      <p>Когда в прошлом действие <b>шло какое-то время</b> и в этот момент случилось что-то ещё, ставим <b>was / were + действие с -ing</b>.</p>
+      <p class="formula">I was working when you called.</p>
+      <ul>
+        <li>I / he / she / it → <b>was</b> working</li>
+        <li>you / we / they → <b>were</b> working</li>
+      </ul>
+      <p>Короткое действие, которое «перебило», — в обычном прошлом: you <b>called</b>, the internet <b>went</b> down.</p>
+      <p><b>«Не»:</b> I <b>wasn't</b> sleeping. <b>Вопрос:</b> <b>Were</b> you sleeping?</p>
+      <p class="trap">Ловушка: «We had dinner when you called» звучит так, будто после твоего звонка мы сели ужинать. Если ужин уже шёл — We <b>were having</b> dinner.</p>`,
+    order: [
+      { ru: 'Я работал, когда ты позвонил.', en: 'I was working when you called' },
+      { ru: 'Они ужинали в восемь.', en: 'They were having dinner at eight' },
+      { ru: 'Она не спала.', en: 'She was not sleeping' },
+      { ru: 'Ты смотрел фильм?', en: 'Were you watching a film' },
+    ],
+    translate: ['Я писал письмо, когда пропал интернет.', 'Мы обедали, когда пришёл клиент.', 'Что ты делал в десять вечера?', 'Он не слушал.'],
+  },
+  {
+    id: 'pp',
+    level: 8,
+    title: 'Уже сделал: I have done',
+    html: `
+      <p>Когда важен <b>результат сейчас</b>, а не когда именно это было, ставим <b>have / has + третья форма</b>.</p>
+      <p class="formula">I have finished. · She has sent the email.</p>
+      <p>Третья форма у обычных действий — то же -ed: finished, worked. У неправильных — своя: do → <b>done</b>, see → <b>seen</b>, send → <b>sent</b>, be → <b>been</b>, go → <b>gone</b>.</p>
+      <p>Частые слова с этой формой: <b>already</b> — уже, <b>yet</b> — ещё (с «не» и в вопросах), <b>ever</b> — когда-нибудь, <b>never</b> — никогда.</p>
+      <ul>
+        <li>I have <b>already</b> done it.</li>
+        <li>I haven't done it <b>yet</b>.</li>
+        <li>Have you <b>ever</b> been to the USA?</li>
+      </ul>
+      <p class="trap">Ловушка: если названо время в прошлом (yesterday, last week, in 2020), have не ставим — нужно обычное прошлое: I <b>did</b> it yesterday, а не «I have done it yesterday».</p>`,
+    order: [
+      { ru: 'Я уже закончил задачу.', en: 'I have already finished the task' },
+      { ru: 'Она отправила письмо (оно уже у тебя).', en: 'She has sent the email' },
+      { ru: 'Мы ещё не начали.', en: 'We have not started yet' },
+      { ru: 'Ты когда-нибудь был в Америке?', en: 'Have you ever been to America' },
+    ],
+    translate: ['Я уже прочитал твоё сообщение.', 'Он ещё не ответил.', 'Ты когда-нибудь работал в американской компании?', 'Мы никогда не были в Лондоне.'],
+  },
+  {
+    id: 'since',
+    level: 8,
+    title: 'since и for: с какого момента и как долго',
+    html: `
+      <p>«Я живу здесь <b>с</b> 2020 года», «работаю <b>три года</b>» — по-русски тут настоящее время. В английском нужно <b>have / has + третья форма</b>: это началось в прошлом и идёт до сих пор.</p>
+      <p class="formula">I have lived here since 2020. · I have worked here for three years.</p>
+      <ul>
+        <li><b>since</b> + момент начала: since 2020, since Monday, since May</li>
+        <li><b>for</b> + сколько длится: for three years, for two weeks, for a long time</li>
+      </ul>
+      <p><b>Вопрос:</b> <b>How long have</b> you lived here?</p>
+      <p class="trap">Ловушка: «I live here since 2020» — частая ошибка. Если есть since или for и это до сих пор — нужно have: I <b>have lived</b>. И не «from 2020»: «с какого момента» — это since.</p>`,
+    order: [
+      { ru: 'Я живу в Армении с 2022 года.', en: 'I have lived in Armenia since 2022' },
+      { ru: 'Она работает здесь пять лет.', en: 'She has worked here for five years' },
+      { ru: 'Мы знаем друг друга с детства.', en: 'We have known each other since childhood' },
+      { ru: 'Как долго ты учишь английский?', en: 'How long have you studied English' },
+    ],
+    translate: ['Я работаю в маркетинге два года.', 'Он живёт в Гюмри с мая.', 'Я знаю его десять лет.', 'Как долго ты здесь работаешь?'],
+  },
+  {
+    id: 'cond1',
+    level: 9,
+    title: 'Если…, то…: if it rains, we will stay',
+    html: `
+      <p>Когда говорим о том, что <b>может случиться в будущем</b>, после <b>if</b> («если») ставим обычное настоящее, а во второй части — <b>will</b>.</p>
+      <p class="formula">If it rains, we will stay at home.</p>
+      <p>По-русски «если пойдёт дождь» — будущее, а в английском после if будущего нет: if it <b>rains</b>, if you <b>send</b>, if he <b>calls</b>.</p>
+      <p>Части можно поменять местами, тогда запятая не нужна: We will stay at home if it rains.</p>
+      <p>То же после <b>when</b> («когда») про будущее: When I <b>finish</b>, I will call you.</p>
+      <p class="trap">Ловушка: «If it will rain» — ошибка. will ставим только во второй части.</p>`,
+    order: [
+      { ru: 'Я закончу сегодня, если ты мне поможешь.', en: 'I will finish today if you help me' },
+      { ru: 'Я позвоню, если будут проблемы.', en: 'I will call you if there are problems' },
+      { ru: 'Мы не успеем, если не начнём сейчас.', en: 'We will not finish if we do not start now' },
+      { ru: 'Я напишу тебе, когда закончу.', en: 'I will text you when I finish' },
+    ],
+    translate: ['Если клиент ответит, я отправлю письмо.', 'Если будет дождь, мы останемся дома.', 'Я тебе позвоню, когда приеду.', 'Если у тебя будет время, ты мне поможешь?'],
+  },
+  {
+    id: 'passive',
+    level: 9,
+    title: 'Делается кем-то: is done, was sent',
+    html: `
+      <p>Когда неважно, <b>кто</b> сделал, а важно, <b>что</b> сделано, ставим <b>am / is / are / was / were + третья форма</b>.</p>
+      <ul>
+        <li>Обычно: The report <b>is sent</b> every Monday. — Отчёт отправляют каждый понедельник.</li>
+        <li>В прошлом: The email <b>was sent</b> yesterday. — Письмо отправили вчера.</li>
+        <li>С must / can / will: The report <b>must be finished</b> by Friday. — Отчёт должен быть готов к пятнице.</li>
+      </ul>
+      <p>Если нужно сказать, кем, — <b>by</b>: The app was made <b>by</b> our team.</p>
+      <p class="trap">Ловушка: после must, can, will нужно <b>be</b>: must <b>be</b> finished. «Must finished» — ошибка. По-русски часто говорят без «кто»: «письмо отправили» — это как раз сюда: The email was sent.</p>`,
+    order: [
+      { ru: 'Письмо отправили вчера.', en: 'The email was sent yesterday' },
+      { ru: 'Этот сайт сделала наша команда.', en: 'This website was made by our team' },
+      { ru: 'Отчёт должен быть готов к пятнице.', en: 'The report must be finished by Friday' },
+      { ru: 'Рассылки отправляют каждый день.', en: 'Emails are sent every day' },
+    ],
+    translate: ['Задачу закрыли вчера.', 'Этот бот был сделан за неделю.', 'Письма отправляют по утрам.', 'Это нужно сделать сегодня.'],
   },
 ];
